@@ -74,6 +74,41 @@ zgrep "error" /var/log/haproxy.log.*.gz
 zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error"
 ```
 
+# HAProxy 日誌層級搜尋指南
+
+## HAProxy 日誌層級（從低到高）
+1. debug
+2. info
+3. notice
+4. warning
+5. err/error
+6. crit/critical
+7. alert
+8. emerg/emergency
+
+## 搜尋 notice 以上層級的日誌
+
+### # 使用 grep -E 搜尋多個關鍵字
+```bash
+sudo grep -E "\[(WARNING|ALERT|NOTICE|ERROR|CRIT|CRITICAL|EMERG|EMERGENCY)\]" /var/log/haproxy.log
+```
+
+
+
+### 特定時間範圍內的高層級日誌
+```bash
+# 今天的高層級日誌
+sudo grep "$(date '+%b %d')" /var/log/haproxy.log |sudo grep -E "\[(WARNING|ALERT|NOTICE|ERROR|CRIT|CRITICAL|EMERG|EMERGENCY)\]" /var/log/haproxy.log
+```
+
+## 實用選項
+
+### 顯示上下文
+```bash
+# 顯示匹配行的前後各2行
+sudo grep -A 2 -B 2 -E "notice|warning|error|crit|critical|alert|emerg|emergency" /var/log/haproxy.log
+```
+
 ## 實用技巧
 
 1. 使用 `less` 的一些快捷鍵：
