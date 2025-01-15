@@ -108,7 +108,7 @@ sudo grep "$(date '+%b %d')" /var/log/haproxy.log |sudo grep -E "\[(WARNING|ALER
 # 顯示匹配行的前後各2行
 sudo grep -A 2 -B 2 -E "notice|warning|error|crit|critical|alert|emerg|emergency" /var/log/haproxy.log
 ```
-### 限定查看幾筆
+### 限定查看幾筆(用查看壓縮檔語法舉例)
 ```bash
 # 只看前 10 筆
 zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | head -n 10
