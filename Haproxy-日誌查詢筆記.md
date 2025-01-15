@@ -108,6 +108,23 @@ sudo grep "$(date '+%b %d')" /var/log/haproxy.log |sudo grep -E "\[(WARNING|ALER
 # 顯示匹配行的前後各2行
 sudo grep -A 2 -B 2 -E "notice|warning|error|crit|critical|alert|emerg|emergency" /var/log/haproxy.log
 ```
+### 限定查看幾筆
+```bash
+# 只看前 10 筆
+zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | head -n 10
+
+# 只看最後 10 筆
+zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | tail -n 10
+
+# 使用 head 指定任意筆數（例如 50 筆）
+zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | head -n 50
+
+# 使用 tail 指定任意筆數（例如最後 100 筆）
+zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | tail -n 100
+
+# 使用 sed 指定範圍（例如第 10-20 筆）
+zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | sed -n '10,20p'
+```
 
 ## 實用技巧
 
