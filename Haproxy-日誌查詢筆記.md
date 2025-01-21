@@ -57,7 +57,8 @@ sudo grep "$(date '+%b %d')" /var/log/haproxy.log
 sudo tail -n 1000 /var/log/haproxy.log | grep "$(date -d '1 hour ago' '+%H:')"
 
 # 查看特定時間段的日誌
-sudo sed -n '/Jan 15 14:00:00/,/Jan 15 15:00:00/p' /var/log/haproxy.log
+sudo awk '/2025-01-21T03:13:00/,/2025-01-21T03:14:00/' /var/log/haproxy.log
+
 ```
 
 ## 壓縮日誌處理
