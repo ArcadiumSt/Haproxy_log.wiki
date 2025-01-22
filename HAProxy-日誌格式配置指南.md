@@ -18,6 +18,22 @@ log-format "%ci:%cp [%t] %ft %b/%s %T %ST %B %ts %ac/%fc/%bc/%sc/%rc %sq/%bq"
 log-format "%ci:%cp [%tr] %ft %b/%s %Tq/%Tw/%Tc/%Tr/%Tt %ST %B %CC %CS %tsc %ac/%fc/%bc/%sc/%rc %sq/%bq %hr %hs %{+Q}r %sslv %sslc %{+Q}H %{+Q}CC %{+Q}CS"
 ```
 
+
+### 3. 更詳細格式（適用於 HTTP 模式更詳細紀錄）
+```haproxy
+# 定義要捕獲的 headers
+capture request header Host len 64
+capture request header User-Agent len 128
+capture request header Referer len 128
+capture request header X-Forwarded-For len 64
+```
+
+### 日誌格式設定
+```haproxy
+# 完整的日誌格式設定
+log-format "%ci:%cp [%t] %ft %b/%s %T/%Tw/%Tc/%Tr/%Ta %ST %B %CC %CS %tsc %ac/%fc/%bc/%sc/%rc %sq/%bq %hr %hs %{+Q}r %[ssl_fc_protocol] %[ssl_fc_cipher] %[ssl_fc_alpn] %sslv %sslc %{+Q}H %{+Q}CC %{+Q}CS %{+Q}HQ %[capture.req.hdr(1)] %[capture.req.hdr(2)] %[capture.req.hdr(3)] %[capture.req.hdr(4)]"
+```
+
 ## 日誌範例
 
 ### 基礎格式日誌
@@ -29,7 +45,10 @@ log-format "%ci:%cp [%tr] %ft %b/%s %Tq/%Tw/%Tc/%Tr/%Tt %ST %B %CC %CS %tsc %ac/
 ```
 192.168.1.10:52365 [06/Feb/2024:12:12:09.123] http-in web-backend/web1 0/12/1/23/36 CD 2048 1/1 200 1/2/1/1/0 0/0 1/2 "GET /index.html HTTP/1.1" TLSv1.2/ECDHE-RSA-AES256 "Host: example.com" "session=123" "server=node1"
 ```
-
+### 詳細格式日誌 (更詳細的版本)
+```
+11.11.84.167:9820 [22/Jan/2025:19:14:31.050] web_frontend mtpre/web1 22/Jan/2025:11:14:31 +0000/0/1/18/461 200 956568 - - ---- 40/40/0/0/0 0/0 {mm19t.qiabbkj.com|Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36|https://xxxxx.xxxxx.com/xxx/aspx/MainMenu.aspx|100.206.203.240} "GET /video/happy/KK/520.mp4 HTTP/1.1" - - - - - "Self-1" "" "" "" Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36 https://xxxxx.xxxxx.com/xxx/aspx/MainMenu.aspx 100.206.203.240 -
+```
 
 ## 參數說明
 
@@ -60,6 +79,27 @@ log-format "%ci:%cp [%tr] %ft %b/%s %Tq/%Tw/%Tc/%Tr/%Tt %ST %B %CC %CS %tsc %ac/
 | %{+Q}H | HTTP 請求頭 | "Host: example.com" |
 | %{+Q}CC/%{+Q}CS | 捕獲的請求/響應 Cookie | "session=123"/"server=node1" |
 
+
+### HAProxy 日誌格式參數說明 (更詳細版本)
+| 參數 | 說明 | 範例值 |
+|------|------|--------|
+| %ci:%cp | 客戶端 IP 和端口 | 11.11.84.167:9820 |
+| %tr | 請求接收時間 | [22/Jan/2025:19:14:31.050] |
+| %ft | 前端名稱 | web_frontend |
+| %b/%s | 後端名稱/伺服器名稱 | mtpre/web1 |
+| %T/%Tw/%Tc/%Tr/%Ta | 詳細時間分解 | 22/Jan/2025:11:14:31 +0000/0/1/18/461 |
+| %ST | HTTP 狀態碼 | 200 |
+| %B | 傳輸位元組數 | 956568 |
+| %ac/%fc/%bc/%sc/%rc | 連接計數器 | 40/40/0/0/0 |
+| %sq/%bq | 隊列狀態 | 0/0 |
+| %{+Q}H | 捕獲的 Host header | mm19t.qiabbkj.com |
+| %{+Q}UA | User-Agent | Mozilla/5.0... |
+| %{+Q}RU | Referer URL | https://xxxxx.xxxxx.com/xxx/aspx/MainMenu.aspx |
+| %{+Q}XFF | X-Forwarded-For | 100.206.203.240 |
+| %r | HTTP 請求行 | GET /video/happy/KK/520.mp4 HTTP/1.1 |
+| %sslv | SSL 版本 | - |
+| %sslc | SSL 伺服器名稱 | Self-1 |
+
 ## 時間參數詳解
 - %Tq：請求在隊列中的時間
 - %Tw：等待後端連接的時間
@@ -79,6 +119,18 @@ frontend http_front
     mode http
     # 使用詳細格式
     log-format "%ci:%cp [%tr] %ft %b/%s %Tq/%Tw/%Tc/%Tr/%Tt %ST %B %CC %CS %tsc %ac/%fc/%bc/%sc/%rc %sq/%bq %hr %hs %{+Q}r %sslv %sslc %{+Q}H %{+Q}CC %{+Q}CS"
+
+frontend http_fromt_443
+    mode http
+    # 使用更詳細格式
+    capture request header Host len 64
+    capture request header User-Agent len 128
+    capture request header Referer len 128
+    capture request header X-Forwarded-For len 64
+
+    log-format "%ci:%cp [%t] %ft %b/%s %T/%Tw/%Tc/%Tr/%Ta %ST %B %CC %CS %tsc %ac/%fc/%bc/%sc/%rc %sq/%bq %hr %hs %{+Q}r %[ssl_fc_protocol] %[ssl_fc_cipher] %[ssl_fc_alpn] %sslv %sslc %{+Q}H %{+Q}CC %{+Q}CS %{+Q}HQ %[capture.req.hdr(1)] %[capture.req.hdr(2)] %[capture.req.hdr(3)] %[capture.req.hdr(4)]"
+
+
 ```
 
 ## 使用建議
