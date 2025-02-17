@@ -22,7 +22,11 @@ systemctl status logrotate.timer
 include /etc/logrotate.d
 這行設定會讓 logrotate 讀取 /etc/logrotate.d/ 目錄下的所有配置檔
 
-而logrotate是linux內建的功能不需要額外安裝
+這代表設定檔的路徑
+再來執行 ls -l /etc/logrotate.d/
+會看到裡面有haproxy
+打開ha設定檔cat /etc/logrotate.d/haproxy
+
 
 ## 設定檔內容
 ```bash
@@ -38,6 +42,7 @@ include /etc/logrotate.d
   endscript
 }
 ```
+**而logrotate是linux內建的功能不需要額外安裝
 
 ## 執行時間
 - logrotate 通過 cron 排程執行
