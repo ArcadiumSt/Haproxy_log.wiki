@@ -126,6 +126,11 @@ zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | tai
 # 使用 sed 指定範圍（例如第 10-20 筆）
 zcat /var/log/haproxy.log.*.gz | cat - /var/log/haproxy.log | grep "error" | sed -n '10,20p'
 ```
+### 限定查看幾筆(用查看壓縮檔語法舉例)
+```bash
+# 針對特定時間 轉發到特定後端的筆數紀錄
+sudo grep "\[20/Feb/2025:15:40:38" /var/log/haproxy.log | grep "qq_File_th/88Q00-W001:16007" | wc -l
+```
 
 ## 實用技巧
 
