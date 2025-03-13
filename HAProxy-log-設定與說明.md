@@ -106,6 +106,10 @@ sudo fsck /dev/xvdc1
 
 # 重新掛載為讀寫模式
 sudo mount -o rw /dev/xvdc1 /var/log
+
+# 如果需要時(日誌未輪替無法寫入)
+sudo systemctl restart rsyslog
+
 ```
 
 
