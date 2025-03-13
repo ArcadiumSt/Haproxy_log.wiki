@@ -92,6 +92,23 @@ logrotate -d /etc/logrotate.d/haproxy
 logrotate -f /etc/logrotate.d/haproxy
 ```
 
+##讀取日誌遇到I/O錯誤處理方式 (限定於該磁碟只有掛載/var/log的情形)
+
+```bash
+# 磁碟檢查掛載
+mount | grep xvdc1
+
+# 強制卸載
+sudo umount -f /var/log
+
+# 清理磁碟(清理步驟都y通過)
+sudo fsck /dev/xvdc1
+
+# 重新掛載為讀寫模式
+sudo mount -o rw /dev/xvdc1 /var/log
+```
+
+
 ## 注意事項
 - 超過 7 天的日誌會自動刪除
 - 每個檔案包含約 24 小時的資料
