@@ -207,6 +207,7 @@ WantedBy=multi-user.target
 
 ```bash
 sudo service filebeat start
+sudo systemctl enable filebeat #重啟後自動啟動服務
 ```
 
 ## Filebeat 管理命令
